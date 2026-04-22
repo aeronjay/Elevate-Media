@@ -22,12 +22,16 @@ const tierOptions: ('All' | ClientTier)[] = [
 'Starter'];
 
 export function ClientHub() {
+  const [clients, setClients] = useState<Client[]>(allClients);
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState<'All' | ClientStatus>('All');
   const [tier, setTier] = useState<'All' | ClientTier>('All');
-  const [selected, setSelected] = useState<Client | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  const selectedClient = clients.find((client) => client.id === selectedId) ?? null;
+
   const filtered = useMemo(() => {
-    return allClients.filter((c) => {
+    return clients.filter((c) => {
       if (status !== 'All' && c.status !== status) return false;
       if (tier !== 'All' && c.tier !== tier) return false;
       if (
@@ -38,7 +42,41 @@ export function ClientHub() {
       return false;
       return true;
     });
-  }, [search, status, tier]);
+  }, [clients, search, status, tier]);
+
+  const handleSaveClient = (updatedClient: Client) => {
+    setClients((previous) =>
+      previous.map((client) => (client.id === updatedClient.id ? updatedClient : client))
+    );
+  };
+
+  const handleAddClient = () => {
+    const newClient: Client = {
+      id: `c-${Date.now()}`,
+      name: 'New Client',
+      industry: 'Unspecified',
+      tier: 'Starter',
+      retainer: 0,
+      status: 'Onboarding',
+      lastUpdate: 'Just now',
+      accountManager: 'Alex Morgan',
+      startDate: new Date().toLocaleDateString('en-US', {
+        month: 'short',
+        day: '2-digit',
+        year: 'numeric'
+      }),
+      contractValue: 0,
+      health: 50,
+      description: 'Add client summary and goals.',
+      invoices: [],
+      performance: [{ week: 'W1', engagement: 0, reach: 0 }],
+      comms: []
+    };
+
+    setClients((previous) => [newClient, ...previous]);
+    setSelectedId(newClient.id);
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -47,11 +85,14 @@ export function ClientHub() {
             Client Hub
           </h1>
           <p className="mt-1 text-sm text-gray-500">
-            Manage {allClients.length} active accounts across your book of
+            Manage {clients.length} active accounts across your book of
             business
           </p>
         </div>
-        <button className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition-all duration-200 ease-in-out hover:-translate-y-0.5 hover:bg-indigo-700 hover:shadow-md">
+        <button
+          onClick={handleAddClient}
+          className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition-all duration-200 ease-in-out hover:-translate-y-0.5 hover:bg-indigo-700 hover:shadow-md"
+        >
           <Plus className="h-4 w-4" />
           Add New Client
         </button>
@@ -86,14 +127,18 @@ export function ClientHub() {
             <span className="font-semibold text-gray-900">
               {filtered.length}
             </span>{' '}
-            of {allClients.length}
+            of {clients.length}
           </div>
         </div>
       </div>
 
-      <ClientTable clients={filtered} onSelect={setSelected} />
+      <ClientTable clients={filtered} onSelect={(client) => setSelectedId(client.id)} />
 
-      <ClientDetailPanel client={selected} onClose={() => setSelected(null)} />
+      <ClientDetailPanel
+        client={selectedClient}
+        onSave={handleSaveClient}
+        onClose={() => setSelectedId(null)}
+      />
     </div>);
 
 }

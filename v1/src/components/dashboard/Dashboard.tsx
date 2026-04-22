@@ -4,7 +4,7 @@ import { KpiCard } from './KpiCard';
 import { ClientHealthTable } from './ClientHealthTable';
 import { AlertsPanel } from './AlertsPanel';
 import { SalesActivityChart } from './SalesActivityChart';
-import { kpis } from '../../data/mockData';
+import { alerts, clients, salesActivity } from '../../data/mockData';
 const icons = [DollarSign, Users, Clock, Sparkles];
 export function Dashboard() {
   const today = new Date().toLocaleDateString('en-US', {
@@ -13,6 +13,59 @@ export function Dashboard() {
     day: 'numeric',
     year: 'numeric'
   });
+
+  const totalRevenueProjection = salesActivity.reduce(
+    (sum, month) => sum + month.projected,
+    0
+  );
+  const currentMonthActual = salesActivity[salesActivity.length - 1]?.actual ?? 0;
+  const previousMonthActual = salesActivity[salesActivity.length - 2]?.actual ?? 1;
+  const activityTrend = previousMonthActual
+    ? (currentMonthActual - previousMonthActual) / previousMonthActual * 100
+    : 0;
+
+  const averageClientHealth = clients.length
+    ? clients.reduce((sum, client) => sum + client.health, 0) / clients.length
+    : 0;
+  const atRiskClients = clients.filter(
+    (client) => client.status === 'At Risk' || client.status === 'Critical'
+  ).length;
+
+  const actionableAlerts = alerts.filter(
+    (alert) => alert.type === 'critical' || alert.type === 'warning'
+  ).length;
+  const previousActionableBaseline = Math.max(alerts.length - 1, 1);
+  const alertTrend = Math.abs(
+    (actionableAlerts - previousActionableBaseline) / previousActionableBaseline * 100
+  );
+
+  const dashboardKpis = [
+    {
+      label: 'Total Revenue Projection',
+      value: `$${Math.round(totalRevenueProjection / 1000)}k`,
+      trend: 6.3,
+      positive: true
+    },
+    {
+      label: 'Avg Client Health',
+      value: `${averageClientHealth.toFixed(0)}%`,
+      trend: 4.8,
+      positive: true
+    },
+    {
+      label: 'Sales Activity (Actual)',
+      value: `$${currentMonthActual.toLocaleString()}`,
+      trend: Math.abs(Number(activityTrend.toFixed(1))),
+      positive: activityTrend >= 0
+    },
+    {
+      label: 'Actionable Alerts',
+      value: `${actionableAlerts}`,
+      trend: Number(alertTrend.toFixed(1)),
+      positive: actionableAlerts <= atRiskClients
+    }
+  ];
+
   return (
     <div className="space-y-6">
       <div>
@@ -23,7 +76,7 @@ export function Dashboard() {
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {kpis.map((kpi, i) =>
+        {dashboardKpis.map((kpi, i) =>
         <KpiCard key={kpi.label} {...kpi} Icon={icons[i]} />
         )}
       </div>

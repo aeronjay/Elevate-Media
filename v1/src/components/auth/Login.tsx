@@ -1,13 +1,16 @@
 import React, { useState } from 'react';
 import { Sparkles, Lock, User, ChevronDown } from 'lucide-react';
+import { ThemeToggleButton } from '../ThemeToggleButton';
 
 export type Role = 'admin' | 'sales' | 'ops';
 
 interface LoginProps {
   onLogin: (role: Role) => void;
+  isDark: boolean;
+  onToggleTheme: () => void;
 }
 
-export function Login({ onLogin }: LoginProps) {
+export function Login({ onLogin, isDark, onToggleTheme }: LoginProps) {
   const [role, setRole] = useState<Role>('admin');
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -19,6 +22,9 @@ export function Login({ onLogin }: LoginProps) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-12 sm:px-6 lg:px-8 font-heading text-gray-900 antialiased">
       <div className="w-full max-w-md space-y-8 rounded-2xl bg-white p-8 shadow-xl border border-gray-100">
+        <div className="flex justify-end">
+          <ThemeToggleButton isDark={isDark} onToggle={onToggleTheme} />
+        </div>
         <div className="flex flex-col items-center justify-center text-center">
           <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm">
             <Sparkles className="h-6 w-6" />
