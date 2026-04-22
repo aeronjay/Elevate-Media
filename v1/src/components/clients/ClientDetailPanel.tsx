@@ -55,40 +55,26 @@ export function ClientDetailPanel({ client, onClose }: ClientDetailPanelProps) {
   const [tab, setTab] = useState<Tab>('overview');
   return (
     <AnimatePresence>
-      {client &&
-      <>
-          <motion.div
-          initial={{
-            opacity: 0
-          }}
-          animate={{
-            opacity: 1
-          }}
-          exit={{
-            opacity: 0
-          }}
-          transition={{
-            duration: 0.2
-          }}
+      {client && (
+        <motion.div
+          key="backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1, pointerEvents: 'auto' }}
+          exit={{ opacity: 0, pointerEvents: 'none' }}
+          transition={{ duration: 0.2 }}
           onClick={onClose}
-          className="fixed inset-0 z-40 bg-gray-900/40 backdrop-blur-sm" />
-        
-          <motion.aside
-          initial={{
-            x: '100%'
-          }}
-          animate={{
-            x: 0
-          }}
-          exit={{
-            x: '100%'
-          }}
-          transition={{
-            type: 'spring',
-            damping: 30,
-            stiffness: 300
-          }}
-          className="fixed inset-y-0 right-0 z-50 flex w-full max-w-2xl flex-col bg-white shadow-2xl">
+          className="fixed inset-0 z-40 bg-gray-900/40 backdrop-blur-sm"
+        />
+      )}
+      {client && (
+        <motion.aside
+          key="panel"
+          initial={{ x: '100%' }}
+          animate={{ x: 0, pointerEvents: 'auto' }}
+          exit={{ x: '100%', pointerEvents: 'none' }}
+          transition={{ type: 'spring', damping: 30, stiffness: 300 }}
+          className="fixed inset-y-0 right-0 z-50 flex w-full max-w-2xl flex-col bg-white shadow-2xl"
+        >
           
             {/* Header */}
             <div className="flex items-start justify-between border-b border-gray-200 px-6 py-5">
@@ -143,25 +129,14 @@ export function ClientDetailPanel({ client, onClose }: ClientDetailPanelProps) {
 
             {/* Content */}
             <div className="flex-1 overflow-y-auto px-6 py-6">
-              <AnimatePresence mode="wait">
+              <AnimatePresence mode="popLayout">
                 <motion.div
-                key={tab}
-                initial={{
-                  opacity: 0,
-                  y: 8
-                }}
-                animate={{
-                  opacity: 1,
-                  y: 0
-                }}
-                exit={{
-                  opacity: 0,
-                  y: -8
-                }}
-                transition={{
-                  duration: 0.15
-                }}>
-                
+                  key={tab}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.15 }}
+                >
                   {tab === 'overview' && <OverviewTab client={client} />}
                   {tab === 'payments' && <PaymentsTab client={client} />}
                   {tab === 'performance' && <PerformanceTab client={client} />}
@@ -170,8 +145,7 @@ export function ClientDetailPanel({ client, onClose }: ClientDetailPanelProps) {
               </AnimatePresence>
             </div>
           </motion.aside>
-        </>
-      }
+      )}
     </AnimatePresence>);
 
 }
